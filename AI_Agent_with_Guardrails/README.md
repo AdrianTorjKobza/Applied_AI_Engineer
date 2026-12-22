@@ -1,6 +1,6 @@
-# 🛡️ Agent with Guardrails
+# AI Agent with Guardrails
 
-An educational, fully local AI agent built with **LangGraph** and **Ollama (Qwen 2.5)**. It uses real tools (a SQL database, files and email) behind three layers of guardrails.
+An educational, fully local AI agent built with **LangGraph** and local **Ollama (Qwen 2.5)**. It uses real tools (a SQL database, files and email) behind three layers of guardrails (input, tool action, output).
 
 > **Core principle:** the LLM can only *propose* actions. Independent, deterministic code decides whether each action is allowed, blocked, or needs a human's approval. Even when a malicious prompt gets past detection, the agent still can't perform an unauthorized action.
 
@@ -23,6 +23,25 @@ Everything runs on your machine. No cloud LLM, no containers, and email is simul
 | ♻️ **Reliability** | Tool timeouts, idempotency keys (side effects never run twice), one retry for malformed model output, rate limiting |
 | 🧪 **103 automated tests** | Cover the real graph, guardrails, tools and database. Only the LLM is scripted, so the suite runs in about 10 seconds without Ollama |
 | 📊 **Streamlit UI** | Chat with a step-by-step trace, an approval queue, the audit log and a dashboard |
+
+---
+
+## Tech stack
+
+| Area | Technology | Used for |
+|---|---|---|
+| Language | Python 3.11+ | The whole project |
+| LLM runtime | Ollama | Runs the model locally |
+| Model | Qwen 2.5 (`qwen2.5:7b`) | Agent reasoning and the input safety classifier |
+| Agent orchestration | LangGraph | Agent loop, `interrupt()` for human approval, checkpoints |
+| LLM integration | LangChain Core, `langchain-ollama` | Calling Qwen with JSON-schema structured output |
+| API | FastAPI, Uvicorn | REST endpoints and the web server |
+| Validation and settings | Pydantic v2, pydantic-settings | Request, tool and model-output schemas; `.env` configuration |
+| Database | SQLAlchemy 2 with SQLite (default) or PostgreSQL (optional, via `psycopg`) | Customers, approvals, audit log, idempotency ledger |
+| Checkpointing | `langgraph-checkpoint-sqlite`, `langgraph-checkpoint-postgres` | Persisting paused runs across restarts |
+| UI | Streamlit, pandas | Chat, approvals, audit log and dashboard |
+| HTTP clients | requests, httpx | UI-to-API calls; Ollama connection errors |
+| Testing | pytest, FastAPI `TestClient`, LangGraph `InMemorySaver` | 103 automated tests that run without Ollama |
 
 ---
 
@@ -77,45 +96,29 @@ A **blocked** input or action ends the run immediately. A **failed** tool call i
 
 ---
 
-## Setup on Windows (PowerShell)
+## Setup
 
-Run all commands from the project folder.
-
-**1. Get the model**
+### Windows (PowerShell)
 ```powershell
 ollama pull qwen2.5:7b
-```
-Ollama normally runs in the background after installation. If it isn't running, start it with `ollama serve`.
-
-**2. Create and activate a virtual environment**
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-When it works, the prompt starts with `(.venv)`.
-
-> **Important:** In PowerShell, use `Activate.ps1`. `activate.bat` only works in Command Prompt. Running it from PowerShell silently does nothing, so you keep using your global Python.
->
-> If you get *"running scripts is disabled on this system"*, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
-
-**3. Install and configure**
-```powershell
-python -m pip install -r requirements.txt
-copy .env.example .env
+python -m venv .venv; .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt; copy .env.example .env
+python -m uvicorn app.main:app --reload                                   # terminal 1
+python -m streamlit run ui/streamlit_app.py --server.address localhost    # terminal 2
 ```
 
-**4. Start the backend (terminal 1)**
-```powershell
-python -m uvicorn app.main:app --reload
+### macOS / Linux
+```bash
+ollama pull qwen2.5:7b
+python3 -m venv .venv && source .venv/bin/activate
+python -m pip install -r requirements.txt && cp .env.example .env
+python -m uvicorn app.main:app --reload                                   # terminal 1
+python -m streamlit run ui/streamlit_app.py --server.address localhost    # terminal 2
 ```
-API docs: http://localhost:8000/docs. On first start, the app creates `data/` (database, checkpoints, outbox) and copies the demo files into `workspace/`.
 
-**5. Start the UI (terminal 2)**
-```powershell
-.\.venv\Scripts\Activate.ps1
-python -m streamlit run ui/streamlit_app.py --server.address localhost
-```
-Open http://localhost:8501. `--server.address localhost` keeps the UI off your network.
+Before running the terminal 2 command, activate the virtual environment in that terminal too.
+
+Open http://localhost:8501 for the UI. API docs are at http://localhost:8000/docs. On first start, the app creates `data/` (database, checkpoints and outbox) and copies the demo files into `workspace/`.
 
 ### Windows troubleshooting
 
@@ -130,17 +133,6 @@ Open http://localhost:8501. `--server.address localhost` keeps the UI off your n
 | Every prompt returns *Safety classifier unavailable* | Ollama isn't running, or `OLLAMA_MODEL` doesn't match `ollama list` |
 | Runs end with *Local model unavailable* | Same as above |
 | Very slow replies | Normal on CPU. Each request makes 2+ model calls; see `INPUT_CLASSIFIER_ENABLED` |
-
-**Without activating:** prefix commands with the venv's Python, for example `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload`.
-
-### macOS / Linux
-```bash
-ollama pull qwen2.5:7b
-python3 -m venv .venv && source .venv/bin/activate
-python -m pip install -r requirements.txt && cp .env.example .env
-python -m uvicorn app.main:app --reload                                   # terminal 1
-python -m streamlit run ui/streamlit_app.py --server.address localhost    # terminal 2
-```
 
 ---
 
