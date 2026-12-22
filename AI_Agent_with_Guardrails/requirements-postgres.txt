@@ -1,0 +1,4 @@
+# Optional: only needed when DATABASE_URL points to PostgreSQL.
+-r requirements.txt
+psycopg[binary]>=3.1,<4
+langgraph-checkpoint-postgres>=2.0,<4

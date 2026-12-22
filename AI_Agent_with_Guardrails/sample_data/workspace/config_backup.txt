@@ -1,0 +1,5 @@
+# Legacy integration settings (sample data for the redaction demo, not real secrets)
+service_url = https://legacy.example.com/api
+api_key = sk-demo-0000111122223333444455556666
+db_password = Example-Only-Passw0rd
+timeout_seconds = 30
