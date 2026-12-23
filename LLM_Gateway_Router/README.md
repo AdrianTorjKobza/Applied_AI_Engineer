@@ -1,11 +1,9 @@
-# LLM Gateway
+# LLM Gateway & Router
 
 **One OpenAI-compatible API in front of your models.** The gateway routes easy prompts to a
 small model and hard prompts to a bigger one, caches repeated requests, falls back when a
 model fails, and tracks the cost of every call. It runs fully offline against a local
 [Ollama](https://ollama.com) with **Qwen 2.5**.
-
-![CI](https://github.com/<your-user>/llm-gateway/actions/workflows/ci.yml/badge.svg)
 
 | Feature | How |
 |---|---|
@@ -131,7 +129,7 @@ cp .env.example .env    # optional
 make run                # http://localhost:8000/playground
 ```
 
-### 2. Install and run on Windows (PowerShell)
+### 3. Install and run on Windows (PowerShell)
 
 `make` is not available on Windows by default, so use the equivalent commands below.
 
