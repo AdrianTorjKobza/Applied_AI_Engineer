@@ -1,4 +1,4 @@
-# LLM Gateway & Router
+# LLM Gateway & Router (Local POC)
 
 **One OpenAI-compatible API in front of your models.** The gateway routes easy prompts to a
 small model and hard prompts to a bigger one, caches repeated requests, falls back when a
