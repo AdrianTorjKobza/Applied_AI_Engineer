@@ -285,7 +285,3 @@ This project demonstrates patterns. It isn't hardened for production.
 
 ### Ideas for further learning
 Real authentication with approver roles · streaming responses · a moderation model for output content · per-tool OS sandboxing · signed audit exports · LangSmith or OpenTelemetry tracing · a larger adversarial dataset.
-
-## License
-
-Add a `LICENSE` file of your choice (for example, MIT) before publishing.
