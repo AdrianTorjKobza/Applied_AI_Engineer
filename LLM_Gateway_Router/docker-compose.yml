@@ -1,0 +1,27 @@
+# Ollama runs on the host (it needs your GPU/CPU directly); the gateway reaches it
+# through host.docker.internal.
+services:
+  gateway:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      GATEWAY_OLLAMA_BASE_URL: http://host.docker.internal:11434
+      GATEWAY_CACHE_BACKEND: redis
+      GATEWAY_REDIS_URL: redis://redis:6379/0
+      GATEWAY_DATABASE_URL: sqlite+aiosqlite:////app/data/gateway.db
+      GATEWAY_API_KEYS: ${GATEWAY_API_KEYS:-dev-key-123}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - gateway-data:/app/data
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  gateway-data:

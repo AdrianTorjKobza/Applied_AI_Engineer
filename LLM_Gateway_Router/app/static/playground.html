@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Gateway · Playground</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --panel: #ffffff; --text: #1b2333; --muted: #5d6b82; --border: #dde3ee;
+    --accent: #3b5bdb; --accent-text: #ffffff; --ok: #2b8a3e; --warn: #e67700; --bad: #c92a2a;
+    --chip: #eef2ff; --code: #f1f3f8; --focus: #91a7ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1420; --panel: #171e2e; --text: #e6eaf2; --muted: #9aa6bd; --border: #2a3448;
+      --accent: #748ffc; --accent-text: #0f1420; --ok: #69db7c; --warn: #ffc078; --bad: #ff8787;
+      --chip: #222c44; --code: #111827; --focus: #91a7ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+           padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--panel); }
+  header h1 { font-size: 18px; margin: 0; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  .key { display: flex; gap: 8px; align-items: center; }
+  main { display: grid; gap: 16px; padding: 16px 20px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  @media (max-width: 960px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea, button { font: inherit; color: var(--text); }
+  input[type=text], input[type=password], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+  textarea { min-height: 120px; resize: vertical; }
+  .row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 12px; }
+  button { cursor: pointer; border: 1px solid var(--border); background: var(--bg); padding: 8px 12px; border-radius: 8px; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .55; cursor: progress; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .samples { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .samples button { font-size: 12px; padding: 4px 8px; }
+  .answer { white-space: pre-wrap; background: var(--code); border-radius: 8px; padding: 12px; min-height: 60px; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); }
+  .grid-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .kv { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+  .kv .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .kv .v { font-weight: 600; overflow-wrap: anywhere; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--chip); font-size: 12px; font-weight: 600; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .reason { margin-top: 10px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .switch { display: flex; align-items: center; gap: 10px; }
+  .switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .error { color: var(--bad); font-weight: 600; }
+  .big { font-size: 20px; }
+</style>
+</head>
+<body>
+<div id="pg-root">
+  <header>
+    <h1>LLM Gateway <span>· Playground</span></h1>
+    <div class="key">
+      <label for="pg-key" style="margin:0">API key</label>
+      <input id="pg-key" type="password" value="dev-key-123" autocomplete="off" style="width:180px">
+    </div>
+  </header>
+
+  <main>
+    <div class="col">
+      <section aria-labelledby="pg-chat-title">
+        <h2 id="pg-chat-title">Chat tester</h2>
+        <div class="samples" role="group" aria-label="Sample prompts">
+          <button type="button" data-sample="easy">Easy sample</button>
+          <button type="button" data-sample="hard">Hard sample</button>
+          <button type="button" data-sample="code">Code sample</button>
+        </div>
+        <label for="pg-system">System prompt (optional)</label>
+        <input id="pg-system" type="text" placeholder="You are a helpful assistant.">
+        <div style="margin-top:12px">
+          <label for="pg-prompt">Prompt</label>
+          <textarea id="pg-prompt" placeholder="Ask something…">What is the capital of France?</textarea>
+        </div>
+        <div class="row">
+          <div>
+            <label for="pg-model">Model</label>
+            <select id="pg-model"><option value="auto">auto</option></select>
+          </div>
+          <div>
+            <label for="pg-temp">Temperature: <span id="pg-temp-val">0</span></label>
+            <input id="pg-temp" type="range" min="0" max="2" step="0.1" value="0" style="width:100%">
+          </div>
+          <div>
+            <label for="pg-cache">Cache policy</label>
+            <select id="pg-cache">
+              <option value="default">default (cache if temp = 0)</option>
+              <option value="bypass">bypass</option>
+              <option value="force">force</option>
+            </select>
+          </div>
+          <div>
+            <label for="pg-max">Max tokens</label>
+            <input id="pg-max" type="text" inputmode="numeric" placeholder="model default">
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="pg-send">Send</button>
+          <span id="pg-status" class="muted" aria-live="polite"></span>
+        </div>
+        <div style="margin-top:12px">
+          <label>Response</label>
+          <div id="pg-answer" class="answer muted" aria-live="polite">No request yet.</div>
+        </div>
+      </section>
+
+      <section aria-labelledby="pg-insp-title">
+        <h2 id="pg-insp-title">Request inspector</h2>
+        <div id="pg-inspector" class="muted">Send a request to see routing, cache, fallback and cost details.</div>
+      </section>
+
+      <section aria-labelledby="pg-recent-title">
+        <h2 id="pg-recent-title">Recent requests <button type="button" id="pg-refresh-recent">Refresh</button></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Requested</th><th>Tier</th><th>Model used</th><th>Cache</th><th>Fallbacks</th><th>Latency</th><th>Cost</th><th>Status</th></tr></thead>
+            <tbody id="pg-recent"><tr><td colspan="9" class="muted">No data yet.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section aria-labelledby="pg-usage-title">
+        <h2 id="pg-usage-title">Usage summary <button type="button" id="pg-refresh-usage">Refresh</button></h2>
+        <div id="pg-usage" class="grid-kv"><div class="muted">Loading…</div></div>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>Model</th><th>Requests</th><th>Tokens (in/out)</th><th>Cost</th></tr></thead>
+            <tbody id="pg-groups"></tbody>
+          </table>
+        </div>
+        <p class="reason">Prices are mock "shadow prices" from config/models.yaml. Savings = cost if every request had used the baseline model minus the actual cost.</p>
+      </section>
+
+      <section aria-labelledby="pg-chaos-title">
+        <h2 id="pg-chaos-title">Chaos &amp; cache</h2>
+        <div class="switch">
+          <input id="pg-chaos" type="checkbox">
+          <label for="pg-chaos" style="margin:0;color:var(--text)">Chaos mode: put the flaky mock provider first in every chain</label>
+        </div>
+        <div class="actions">
+          <button type="button" id="pg-clear-cache">Clear cache</button>
+          <span id="pg-admin-status" class="muted" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section aria-labelledby="pg-health-title">
+        <h2 id="pg-health-title">Provider health <button type="button" id="pg-refresh-health">Refresh</button></h2>
+        <div id="pg-health" class="muted">Loading…</div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("pg-root");
+  const $ = (id) => root.querySelector("#" + id);
+
+  const SAMPLES = {
+    easy: "What is the capital of France?",
+    hard: "Design a rate limiter for a multi-region API. Compare token bucket and sliding window, and explain the trade-offs step by step.",
+    code: "Debug this Python function, it returns None:\n```python\ndef total(items):\n    result = sum(i.price for i in items)\n```",
+  };
+
+  const fmtUsd = (v) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return "$0";
+    return "$" + (n === 0 ? "0" : n < 0.01 ? n.toFixed(6) : n.toFixed(4));
+  };
+  const pct = (v) => (Number.isFinite(Number(v)) ? (Number(v) * 100).toFixed(1) + "%" : "0%");
+
+  function el(tag, opts = {}, children = []) {
+    const node = document.createElement(tag);
+    if (opts.text !== undefined) node.textContent = String(opts.text);
+    if (opts.cls) node.className = opts.cls;
+    for (const c of children) node.appendChild(c);
+    return node;
+  }
+  const kv = (k, v, cls = "") => el("div", { cls: "kv" }, [el("div", { cls: "k", text: k }), el("div", { cls: "v " + cls, text: v })]);
+
+  async function api(path, options = {}) {
+    const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+    const key = $("pg-key").value.trim();
+    if (key) headers["Authorization"] = "Bearer " + key;
+    const res = await fetch(path, Object.assign({}, options, { headers }));
+    let body = null;
+    try { body = await res.json(); } catch (_) { body = null; }
+    if (!res.ok) {
+      const msg = (body && body.error && body.error.message) || ("HTTP " + res.status);
+      const err = new Error(msg);
+      err.body = body;
+      throw err;
+    }
+    return body;
+  }
+
+  // ---- models -------------------------------------------------------------------
+  async function loadModels() {
+    try {
+      const data = await api("/v1/models");
+      const select = $("pg-model");
+      const current = select.value;
+      select.replaceChildren();
+      for (const m of data.data) {
+        const label = m.routes_to ? `${m.id} → ${m.routes_to}` : `${m.id} (${m.owned_by})`;
+        const opt = el("option", { text: label });
+        opt.value = m.id;
+        select.appendChild(opt);
+      }
+      select.value = current || "auto";
+    } catch (e) { /* key may be wrong; keep "auto" */ }
+  }
+
+  // ---- send ---------------------------------------------------------------------
+  async function send() {
+    const prompt = $("pg-prompt").value.trim();
+    if (!prompt) { $("pg-status").textContent = "Please enter a prompt."; return; }
+    const temp = Math.min(2, Math.max(0, parseFloat($("pg-temp").value) || 0));
+    const maxRaw = $("pg-max").value.trim();
+    let maxTokens = null;
+    if (maxRaw) {
+      const n = parseInt(maxRaw, 10);
+      if (!Number.isFinite(n) || n < 1 || n > 8192) { $("pg-status").textContent = "Max tokens must be 1–8192."; return; }
+      maxTokens = n;
+    }
+    const messages = [];
+    const sys = $("pg-system").value.trim();
+    if (sys) messages.push({ role: "system", content: sys });
+    messages.push({ role: "user", content: prompt });
+
+    const body = { model: $("pg-model").value, messages, temperature: temp };
+    if (maxTokens) body.max_tokens = maxTokens;
+
+    const btn = $("pg-send");
+    btn.disabled = true;
+    $("pg-status").textContent = "Waiting for the gateway…";
+    const t0 = performance.now();
+    try {
+      const data = await api("/v1/chat/completions", {
+        method: "POST", body: JSON.stringify(body), headers: { "X-Cache-Policy": $("pg-cache").value },
+      });
+      const answer = $("pg-answer");
+      answer.classList.remove("muted");
+      answer.textContent = data.choices[0].message.content;
+      renderInspector(data);
+      $("pg-status").textContent = `Done in ${Math.round(performance.now() - t0)} ms (round trip).`;
+    } catch (e) {
+      $("pg-answer").textContent = "";
+      $("pg-answer").appendChild(el("span", { cls: "error", text: e.message }));
+      const attempts = e.body && e.body.error && e.body.error.details && e.body.error.details.attempts;
+      if (attempts) renderAttempts($("pg-inspector"), attempts, true);
+      $("pg-status").textContent = "Request failed.";
+    } finally {
+      btn.disabled = false;
+      refreshUsage(); refreshRecent(); refreshHealth();
+    }
+  }
+
+  function renderInspector(data) {
+    const g = data.gateway;
+    const box = $("pg-inspector");
+    box.classList.remove("muted");
+    box.replaceChildren();
+    const cacheCls = g.cache === "HIT" ? "ok" : g.cache === "MISS" ? "warn" : "";
+    box.appendChild(el("div", { cls: "grid-kv" }, [
+      kv("Tier", g.tier || "explicit"),
+      kv("Model used", g.model_used),
+      kv("Provider", g.provider),
+      kv("Cache", g.cache, cacheCls),
+      kv("Fallbacks", String(g.fallback_count), g.fallback_count > 0 ? "warn" : "ok"),
+      kv("Latency", g.latency_ms + " ms"),
+      kv("Tokens in/out", `${data.usage.prompt_tokens} / ${data.usage.completion_tokens}`),
+      kv("Cost", fmtUsd(g.cost_usd)),
+    ]));
+    box.appendChild(el("div", { cls: "reason", text: "Route reason: " + g.route_reason }));
+    if (g.attempts && g.attempts.length) renderAttempts(box, g.attempts, false);
+  }
+
+  function renderAttempts(box, attempts, replace) {
+    if (replace) { box.classList.remove("muted"); box.replaceChildren(); }
+    const tbody = el("tbody");
+    attempts.forEach((a, i) => {
+      const cls = a.status === "success" ? "ok" : a.status === "skipped" ? "warn" : "bad";
+      tbody.appendChild(el("tr", {}, [
+        el("td", { text: String(i + 1) }), el("td", { text: a.model }), el("td", { text: a.provider }),
+        el("td", { cls, text: a.status }), el("td", { text: a.error_type || "–" }),
+        el("td", { text: String(a.tries) }), el("td", { text: a.latency_ms !== undefined ? a.latency_ms + " ms" : "–" }),
+      ]));
+    });
+    const head = el("thead", {}, [el("tr", {}, ["#", "Model", "Provider", "Status", "Error", "Tries", "Latency"].map((h) => el("th", { text: h })))]);
+    box.appendChild(el("div", { cls: "table-wrap", }, [el("table", {}, [head, tbody])]));
+  }
+
+  // ---- usage / recent / health -------------------------------------------------
+  async function refreshUsage() {
+    const box = $("pg-usage");
+    try {
+      const u = await api("/v1/usage?group_by=model");
+      box.replaceChildren(
+        kv("Requests", String(u.total_requests)),
+        kv("Actual cost", fmtUsd(u.total_cost_usd)),
+        kv("Baseline cost", fmtUsd(u.baseline_cost_usd)),
+        kv("Savings", `${fmtUsd(u.savings_usd)} (${Number(u.savings_pct || 0).toFixed(1)}%)`, "ok"),
+        kv("Cache hit rate", pct(u.cache_hit_rate)),
+        kv("Fallback rate", pct(u.fallback_rate)),
+        kv("Error rate", pct(u.error_rate)),
+        kv("Latency p50/p95", `${u.latency_p50_ms} / ${u.latency_p95_ms} ms`),
+      );
+      const rows = u.groups.map((g) => el("tr", {}, [
+        el("td", { text: g.key }), el("td", { text: String(g.requests) }),
+        el("td", { text: `${g.prompt_tokens} / ${g.completion_tokens}` }), el("td", { text: fmtUsd(g.cost_usd) }),
+      ]));
+      $("pg-groups").replaceChildren(...rows);
+    } catch (e) {
+      box.replaceChildren(el("div", { cls: "error", text: e.message }));
+    }
+  }
+
+  async function refreshRecent() {
+    try {
+      const rows = await api("/v1/usage/recent?limit=15");
+      const tbody = $("pg-recent");
+      if (!rows.length) {
+        const td = el("td", { cls: "muted", text: "No data yet." });
+        td.colSpan = 9;
+        tbody.replaceChildren(el("tr", {}, [td]));
+        return;
+      }
+      tbody.replaceChildren(...rows.map((r) => el("tr", {}, [
+        el("td", { text: new Date(r.created_at).toLocaleTimeString() }),
+        el("td", { text: r.model_requested }),
+        el("td", { text: r.tier || "explicit" }),
+        el("td", { text: r.model_used || "–" }),
+        el("td", { cls: r.cache_hit ? "ok" : "", text: r.cache_hit ? "HIT" : "–" }),
+        el("td", { cls: r.fallback_count ? "warn" : "", text: String(r.fallback_count) }),
+        el("td", { text: r.latency_ms + " ms" }),
+        el("td", { text: fmtUsd(r.cost_usd) }),
+        el("td", { cls: r.status === "ok" ? "ok" : "bad", text: r.status === "ok" ? "ok" : (r.error_code || "error") }),
+      ])));
+    } catch (_) { /* surfaced by usage panel */ }
+  }
+
+  async function refreshHealth() {
+    const box = $("pg-health");
+    try {
+      const h = await fetch("/health").then((r) => r.json());
+      box.classList.remove("muted");
+      const providers = el("div", { cls: "grid-kv" }, Object.entries(h.providers).map(([k, v]) =>
+        kv(k, v ? "reachable" : "unreachable", v ? "ok" : "bad")));
+      const circuits = Object.entries(h.circuits);
+      const ctable = el("tbody", {}, circuits.length ? circuits.map(([m, c]) => el("tr", {}, [
+        el("td", { text: m }),
+        el("td", { cls: c.state === "closed" ? "ok" : c.state === "open" ? "bad" : "warn", text: c.state }),
+        el("td", { text: String(c.consecutive_failures) }),
+      ])) : [el("tr", {}, [el("td", { cls: "muted", text: "No calls yet." })])]);
+      box.replaceChildren(
+        el("div", { cls: "reason", text: `Status: ${h.status} · Router: ${h.router} · Cache: ${h.cache.backend} (${h.cache.entries} entries)` }),
+        providers,
+        el("div", { cls: "table-wrap", }, [el("table", {}, [
+          el("thead", {}, [el("tr", {}, ["Model", "Circuit", "Consecutive failures"].map((t) => el("th", { text: t })))]), ctable,
+        ])]),
+      );
+      $("pg-chaos").checked = !!h.chaos_enabled;
+    } catch (e) {
+      box.replaceChildren(el("div", { cls: "error", text: "Gateway unreachable." }));
+    }
+  }
+
+  // ---- admin --------------------------------------------------------------------
+  $("pg-chaos").addEventListener("change", async (ev) => {
+    const enabled = ev.target.checked;
+    try {
+      const r = await api("/admin/chaos", { method: "POST", body: JSON.stringify({ enabled }) });
+      $("pg-admin-status").textContent = r.enabled ? "Chaos ON: expect fallbacks." : "Chaos OFF.";
+    } catch (e) {
+      ev.target.checked = !enabled;
+      $("pg-admin-status").textContent = e.message;
+    }
+  });
+  $("pg-clear-cache").addEventListener("click", async () => {
+    try {
+      const r = await api("/admin/cache", { method: "DELETE" });
+      $("pg-admin-status").textContent = `Cleared ${r.cleared} cache entries.`;
+      refreshHealth();
+    } catch (e) { $("pg-admin-status").textContent = e.message; }
+  });
+
+  // ---- wiring -------------------------------------------------------------------
+  root.querySelectorAll("[data-sample]").forEach((b) => b.addEventListener("click", () => {
+    $("pg-prompt").value = SAMPLES[b.dataset.sample];
+    $("pg-model").value = "auto";
+  }));
+  $("pg-temp").addEventListener("input", (e) => { $("pg-temp-val").textContent = e.target.value; });
+  $("pg-send").addEventListener("click", send);
+  $("pg-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) send(); });
+  $("pg-refresh-usage").addEventListener("click", refreshUsage);
+  $("pg-refresh-recent").addEventListener("click", refreshRecent);
+  $("pg-refresh-health").addEventListener("click", refreshHealth);
+  $("pg-key").addEventListener("change", () => { loadModels(); refreshUsage(); refreshRecent(); });
+
+  loadModels(); refreshUsage(); refreshRecent(); refreshHealth();
+})();
+</script>
+</body>
+</html>

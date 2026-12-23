@@ -1,0 +1,42 @@
+# Model catalog: aliases, tiers, fallback chains and MOCK prices.
+#
+# Local Ollama models are free. The prices below are "shadow prices" used to
+# show what the traffic WOULD cost on a paid API. They are illustrative only.
+# Prices are in USD per 1M tokens.
+
+aliases:
+  fast: easy
+  smart: hard
+
+# Model used to compute the "what if everything went to the big model" baseline.
+baseline_model: "qwen2.5:7b"
+
+# Inserted at the head of every chain while chaos mode is on.
+chaos_model: "mock-flaky"
+
+models:
+  "qwen2.5:1.5b":
+    provider: ollama
+    description: "Small local model for easy prompts"
+    input_per_1m: 0.10
+    output_per_1m: 0.20
+  "qwen2.5:7b":
+    provider: ollama
+    description: "Larger local model for hard prompts"
+    input_per_1m: 0.50
+    output_per_1m: 1.50
+  "mock-premium":
+    provider: mock_cloud
+    description: "Mocked premium cloud model (no network call)"
+    input_per_1m: 5.00
+    output_per_1m: 15.00
+  "mock-flaky":
+    provider: mock_flaky
+    description: "Chaos provider: random latency and failures"
+    input_per_1m: 0.05
+    output_per_1m: 0.10
+
+# Ordered fallback chains per tier (first = primary).
+tiers:
+  easy: ["qwen2.5:1.5b", "qwen2.5:7b", "mock-premium"]
+  hard: ["qwen2.5:7b", "mock-premium", "qwen2.5:1.5b"]
