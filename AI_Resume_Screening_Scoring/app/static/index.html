@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Resume Screening POC</title>
+<style>
+  :root { --bg:#f6f8fa; --card:#fff; --text:#1f2933; --muted:#5b6b7f; --line:#d9e0e7; --accent:#1f3a5f;
+          --strong:#1a7f37; --good:#2f6fb3; --partial:#b7791f; --weak:#b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1720; --card:#17212b; --text:#e6edf3; --muted:#9aa8b6; --line:#2b3a48; --accent:#7fb0e8; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } h2 { font-size:1.1rem; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  textarea { width:100%; min-height:180px; padding:10px; border:1px solid var(--line); border-radius:8px; background:transparent; color:inherit; font:inherit; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:8px 14px; font:inherit; cursor:pointer; }
+  button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  button:disabled { opacity:.5; cursor:wait; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  select { background:var(--card); color:inherit; border:1px solid var(--line); border-radius:6px; padding:4px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.8rem; font-weight:600; color:#fff; }
+  .Strong{background:var(--strong)} .Good{background:var(--good)} .Partial{background:var(--partial)} .Weak{background:var(--weak)}
+  .flag { display:inline-block; font-size:.75rem; padding:1px 6px; margin:2px 4px 2px 0; border-radius:6px; border:1px solid var(--weak); color:var(--weak); }
+  .bar { height:8px; background:var(--line); border-radius:4px; min-width:80px; }
+  .bar > span { display:block; height:100%; border-radius:4px; background:var(--accent); }
+  .details { background:var(--bg); padding:12px; border-radius:8px; }
+  .v-met{color:var(--strong);font-weight:600} .v-partial{color:var(--partial);font-weight:600}
+  .v-not_met{color:var(--weak);font-weight:600} .v-unknown{color:var(--muted);font-weight:600}
+  .quote { color:var(--muted); font-style:italic; }
+  #status { color:var(--muted); min-height:1.4em; }
+  .error { color:var(--weak) !important; }
+  .table-wrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+<main id="srs-app">
+  <h1>Smart Resume Screening</h1>
+  <p class="sub">POC - local model via Ollama. The AI suggests; the recruiter decides.</p>
+
+  <section class="card" aria-labelledby="jd-title">
+    <h2 id="jd-title">1. Job description</h2>
+    <label for="jd" class="sub">Paste a job description or load the sample.</label>
+    <textarea id="jd" placeholder="Paste the job description here..."></textarea>
+    <div class="row">
+      <button type="button" class="secondary" id="btn-sample">Load sample job</button>
+      <button type="button" id="btn-rubric">Generate rubric</button>
+    </div>
+  </section>
+
+  <section class="card" id="rubric-card" hidden aria-labelledby="rubric-title">
+    <h2 id="rubric-title">2. Review the rubric</h2>
+    <p class="sub" id="rubric-job"></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>Requirement</th><th>Type</th><th></th></tr></thead>
+      <tbody id="rubric-body"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card" aria-labelledby="cv-title">
+    <h2 id="cv-title">3. CVs</h2>
+    <div class="row">
+      <label><input type="checkbox" id="use-sample" checked> Include the sample dummy CVs</label>
+    </div>
+    <div class="row">
+      <label for="files">Upload CVs (.md, .txt, .pdf):</label>
+      <input type="file" id="files" multiple accept=".md,.txt,.pdf">
+    </div>
+    <div class="row"><button type="button" id="btn-screen">Run screening</button></div>
+  </section>
+
+  <p id="status" aria-live="polite"></p>
+
+  <section class="card" id="results-card" hidden aria-labelledby="results-title">
+    <h2 id="results-title">4. Ranked candidates</h2>
+    <p class="sub" id="results-meta"></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Candidate</th><th>Fit</th><th>Band</th><th>Confidence</th><th>Flags</th><th></th></tr></thead>
+      <tbody id="results-body"></tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+(() => {
+  const root = document.getElementById("srs-app");
+  const $ = (id) => root.querySelector("#" + id);
+  let rubric = null;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const setStatus = (msg, isError = false) => {
+    $("status").textContent = msg; $("status").classList.toggle("error", isError);
+  };
+  const busy = (on) => root.querySelectorAll("button").forEach((b) => (b.disabled = on));
+
+  async function api(path, options) {
+    const res = await fetch(path, options);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const detail = typeof body.detail === "string" ? body.detail : "Request failed (" + res.status + ")";
+      throw new Error(detail);
+    }
+    return body;
+  }
+
+  function renderRubric() {
+    $("rubric-card").hidden = !rubric;
+    if (!rubric) return;
+    $("rubric-job").textContent = rubric.job_title;
+    const types = ["must_have", "important", "nice_to_have"];
+    $("rubric-body").innerHTML = rubric.requirements.map((r, i) => `
+      <tr><td>${esc(r.id)}</td><td>${esc(r.description)}</td>
+      <td><select data-i="${i}" aria-label="Type for ${esc(r.id)}">
+        ${types.map((t) => `<option value="${t}" ${t === r.type ? "selected" : ""}>${t.replace(/_/g, " ")}</option>`).join("")}
+      </select></td>
+      <td><button type="button" class="secondary" data-remove="${i}" aria-label="Remove ${esc(r.id)}">Remove</button></td></tr>`).join("");
+  }
+
+  $("rubric-body").addEventListener("change", (e) => {
+    const i = e.target.dataset.i; if (i === undefined) return;
+    const weights = { must_have: 3, important: 2, nice_to_have: 1 };
+    rubric.requirements[i].type = e.target.value;
+    rubric.requirements[i].weight = weights[e.target.value];
+  });
+  $("rubric-body").addEventListener("click", (e) => {
+    const i = e.target.dataset.remove; if (i === undefined) return;
+    if (rubric.requirements.length <= 1) { setStatus("A rubric needs at least one requirement.", true); return; }
+    rubric.requirements.splice(Number(i), 1); renderRubric();
+  });
+
+  $("btn-sample").addEventListener("click", async () => {
+    try { const s = await api("/api/sample"); $("jd").value = s.job_description;
+      rubric = null; renderRubric(); setStatus(`Sample loaded (${s.cvs.length} dummy CVs available).`);
+    } catch (err) { setStatus(err.message, true); }
+  });
+
+  $("btn-rubric").addEventListener("click", async () => {
+    const jd = $("jd").value.trim();
+    if (jd.length < 50) { setStatus("Please enter a job description (at least 50 characters).", true); return; }
+    busy(true); setStatus("Generating rubric with the local model...");
+    try {
+      rubric = await api("/api/rubric", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ job_description: jd }) });
+      renderRubric(); setStatus("Review the rubric, adjust types if needed, then run the screening.");
+    } catch (err) { setStatus(err.message, true); } finally { busy(false); }
+  });
+
+  function renderResults(result) {
+    $("results-card").hidden = false;
+    $("results-meta").textContent = `${result.rubric.job_title} - ${result.candidates.length} candidates - ` +
+      `model ${result.model} - ${result.duration_seconds}s`;
+    $("results-body").innerHTML = result.candidates.map((c, i) => `
+      <tr>
+        <td>${c.rank}</td><td>${esc(c.display_name)}<br><small class="sub">${esc(c.source_file)}</small></td>
+        <td>${c.fit_score}<div class="bar"><span style="width:${Math.max(0, Math.min(100, c.fit_score))}%"></span></div></td>
+        <td><span class="badge ${esc(c.band)}">${esc(c.band)}</span></td>
+        <td>${esc(c.confidence)}</td>
+        <td>${c.flags.map((f) => `<span class="flag">${esc(f.replace(/_/g, " "))}</span>`).join("") || "-"}</td>
+        <td><button type="button" class="secondary" data-toggle="${i}" aria-expanded="false">Why?</button></td>
+      </tr>
+      <tr id="d-${i}" hidden><td colspan="7"><div class="details">
+        <p><strong>${esc(c.headline)}</strong></p><p>${esc(c.summary)}</p>
+        <table><thead><tr><th>Requirement</th><th>Verdict</th><th>Evidence from CV</th></tr></thead><tbody>
+        ${c.assessments.map((a) => `<tr><td>${esc(a.description)}<br><small class="sub">${esc(a.type.replace(/_/g, " "))}</small></td>
+          <td class="v-${esc(a.verdict)}">${esc(a.verdict.replace(/_/g, " "))}</td>
+          <td>${a.evidence.map((q) => `<div class="quote">"${esc(q)}"</div>`).join("") || `<span class="sub">${esc(a.rationale)}</span>`}</td></tr>`).join("")}
+        </tbody></table>
+        ${c.interview_probes.length ? `<p><strong>Interview probes</strong></p><ul>${c.interview_probes.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}
+      </div></td></tr>`).join("");
+  }
+
+  $("results-body").addEventListener("click", (e) => {
+    const i = e.target.dataset.toggle; if (i === undefined) return;
+    const row = $("d-" + i); row.hidden = !row.hidden;
+    e.target.setAttribute("aria-expanded", String(!row.hidden));
+  });
+
+  $("btn-screen").addEventListener("click", async () => {
+    const jd = $("jd").value.trim();
+    const files = $("files").files;
+    if (jd.length < 50) { setStatus("Please enter a job description first.", true); return; }
+    if (!$("use-sample").checked && files.length === 0) { setStatus("Add CVs or include the sample CVs.", true); return; }
+    const form = new FormData();
+    form.append("job_description", jd);
+    form.append("use_sample_cvs", $("use-sample").checked ? "true" : "false");
+    if (rubric) form.append("rubric_json", JSON.stringify(rubric));
+    for (const f of files) form.append("files", f);
+    busy(true); setStatus("Screening... a local 7B model may need a few minutes for several CVs.");
+    try { const result = await api("/api/screenings", { method: "POST", body: form });
+      rubric = result.rubric; renderRubric(); renderResults(result); setStatus("Done.");
+    } catch (err) { setStatus(err.message, true); } finally { busy(false); }
+  });
+})();
+</script>
+</body>
+</html>
