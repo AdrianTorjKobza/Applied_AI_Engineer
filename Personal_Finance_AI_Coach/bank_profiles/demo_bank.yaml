@@ -1,0 +1,12 @@
+# Mapping for the synthetic demo statement (typical UAE retail-bank CSV export layout).
+name: demo_bank
+display_name: "Demo Bank (UAE) - Current Account"
+account: "Demo Bank Current"
+currency: AED
+delimiter: ","
+date_column: "Transaction Date"
+date_format: "%d/%m/%Y"
+description_column: "Description"
+amount_mode: debit_credit
+debit_column: "Debit"
+credit_column: "Credit"

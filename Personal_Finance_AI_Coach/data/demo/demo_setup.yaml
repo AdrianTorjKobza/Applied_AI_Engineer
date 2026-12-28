@@ -1,0 +1,20 @@
+profile:
+  display_name: Demo User
+  monthly_income: 28000
+  savings_goal_pct: 20
+  goals: Build a 6-month emergency fund and save for a family trip in summer 2027.
+budgets:
+  housing: 9000
+  utilities: 1400
+  groceries: 2200
+  dining: 1800
+  transport: 1300
+  shopping: 1000
+  entertainment: 300
+  subscriptions: 100
+  health: 600
+  education: 200
+  travel: 800
+  personal_care: 150
+  fees: 50
+  other: 400

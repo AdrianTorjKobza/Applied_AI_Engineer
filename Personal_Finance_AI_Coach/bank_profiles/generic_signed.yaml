@@ -1,0 +1,11 @@
+# Generic CSV: ISO dates and a single signed amount column (negative = money out).
+name: generic_signed
+display_name: "Generic CSV (date, description, signed amount)"
+account: "Main"
+currency: AED
+delimiter: ","
+date_column: "date"
+date_format: "%Y-%m-%d"
+description_column: "description"
+amount_mode: signed
+amount_column: "amount"

@@ -1,0 +1,8 @@
+# Minimal seed rules (prefix match on normalized merchant). Everything else is learned:
+# confident LLM answers are cached and user corrections become rules automatically.
+salary: income
+rent payment: housing
+standing order: savings
+transfer to: savings
+dewa: utilities
+atm cash: other
