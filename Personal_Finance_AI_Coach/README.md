@@ -1,12 +1,8 @@
 # 💸 Personal Finance AI Coach
 
-**A local-first AI coach that categorizes your bank transactions, flags unusual spending and gives
+A local-first AI coach that categorizes your bank transactions, flags unusual spending and gives
 budgeting advice grounded in your own data. Everything runs on your machine with
-[Ollama](https://ollama.com) + Qwen 2.5 7B.**
-
-![Python](https://img.shields.io/badge/python-3.11%2B-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688)
-![LangGraph](https://img.shields.io/badge/LangGraph-agentic-purple) ![Ollama](https://img.shields.io/badge/LLM-qwen2.5%3A7b-black)
-![License](https://img.shields.io/badge/license-MIT-green)
+[Ollama](https://ollama.com) + Qwen 2.5 7B.
 
 > **Code calculates, the LLM explains.** Every number shown by the coach comes from deterministic Python.
 > The model's advice must cite metric ids and pass a fact-checker before you see it.
