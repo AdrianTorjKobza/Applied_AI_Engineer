@@ -1,0 +1,32 @@
+# Ollama runs on the host (GPU/Metal access is simpler there):  ollama serve && ollama pull qwen2.5:7b
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      FC_OLLAMA_HOST: http://host.docker.internal:11434
+      FC_OLLAMA_MODEL: qwen2.5:7b
+      FC_DATABASE_URL: sqlite+aiosqlite:////app/state/finance_coach.db
+      FC_CHECKPOINT_DB_PATH: /app/state/checkpoints.db
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - app-state:/app/state
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ui:
+    build: .
+    ports: ["8501:8501"]
+    environment:
+      FC_API_URL: http://api:8000
+    command: ["streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  app-state:
