@@ -1,0 +1,23 @@
+Metadata-Version: 2.4
+Name: predictive-maintenance-ai
+Version: 1.0.0
+Requires-Python: >=3.11
+Requires-Dist: fastapi<1,>=0.115
+Requires-Dist: uvicorn[standard]<1,>=0.30
+Requires-Dist: pydantic<3,>=2
+Requires-Dist: pydantic-settings<3,>=2
+Requires-Dist: sqlalchemy<3,>=2
+Requires-Dist: psycopg[binary]<4,>=3
+Requires-Dist: httpx<1,>=0.27
+Requires-Dist: pandas<3,>=2
+Requires-Dist: numpy<3,>=1.26
+Requires-Dist: scikit-learn<2,>=1.5
+Requires-Dist: xgboost<4,>=2
+Requires-Dist: joblib<2,>=1.4
+Requires-Dist: shap<1,>=0.46
+Requires-Dist: langgraph<2,>=0.2
+Requires-Dist: streamlit<2,>=1.39
+Requires-Dist: plotly<7,>=5
+Provides-Extra: dev
+Requires-Dist: pytest<10,>=8; extra == "dev"
+Requires-Dist: ruff<1,>=0.7; extra == "dev"
