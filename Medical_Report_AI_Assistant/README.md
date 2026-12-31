@@ -6,7 +6,7 @@ A local-first AI assistant POC built with **FastAPI**, **LangGraph** and **Ollam
 
 ---
 
-## ✨ Features
+## Features
 
 | | |
 |---|---|
@@ -88,11 +88,11 @@ cp .env.example .env                 # optional
 make api                             # terminal 1 → http://localhost:8000/docs
 make ui                              # terminal 2 → http://localhost:8501
 
-#Windows Terminal 1 for http://localhost:8000/docs
+# Windows Terminal 1 for http://localhost:8000/docs
 .\.venv\Scripts\Activate.ps1
 python -m uvicorn app.main:app --reload --port 8000
 
-#Windows Terminal 2 for http://localhost:8501
+# Windows Terminal 2 for http://localhost:8501
 .\.venv\Scripts\Activate.ps1
 python -m streamlit run ui/streamlit_app.py
 
