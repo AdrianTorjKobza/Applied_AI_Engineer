@@ -1,0 +1,14 @@
+CT HEAD WITHOUT CONTRAST
+Patient: Test Patient B
+MRN: SYN-000456
+CLINICAL HISTORY: 78-year-old with a fall and headache.
+TECHNIQUE: Axial images of the head were obtained without intravenous contrast.
+COMPARISON: None available.
+FINDINGS:
+No intracranial hemorrhage, mass effect or midline shift.
+There is mild periventricular white matter hypoattenuation, compatible with chronic small vessel ischemic change.
+The ventricles and sulci are mildly prominent, consistent with age-related volume loss.
+No acute fracture of the calvarium.
+IMPRESSION:
+1. No acute intracranial abnormality. No intracranial hemorrhage.
+2. Chronic small vessel ischemic change and mild age-related volume loss.

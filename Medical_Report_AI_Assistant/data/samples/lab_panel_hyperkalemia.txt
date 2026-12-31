@@ -1,0 +1,15 @@
+LABORATORY REPORT - BASIC METABOLIC PANEL AND CBC
+Patient: Test Patient C
+MRN: SYN-000789
+RESULTS:
+Sodium 134 mmol/L (ref 135-145) L
+Potassium 6.8 mmol/L (ref 3.5-5.1) H CRITICAL
+Chloride 101 mmol/L (ref 98-107)
+Bicarbonate 18 mmol/L (ref 22-29) L
+BUN 48 mg/dL (ref 7-20) H
+Creatinine 2.9 mg/dL (ref 0.6-1.2) H
+Glucose 112 mg/dL (ref 70-99) H
+Hemoglobin 10.9 g/dL (ref 12.0-16.0) L
+WBC 7.2 x10^9/L (ref 4.0-11.0)
+Platelets 245 x10^9/L (ref 150-400)
+COMMENTS: Specimen not hemolyzed. Critical potassium result called to the ward nurse.

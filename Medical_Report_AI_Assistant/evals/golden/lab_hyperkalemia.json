@@ -1,0 +1,17 @@
+{
+  "id": "lab_hyperkalemia",
+  "sample": "data/samples/lab_panel_hyperkalemia.txt",
+  "expected_report_type": "lab",
+  "expected_findings": [
+    "potassium 6.8",
+    "creatinine 2.9",
+    "bicarbonate 18"
+  ],
+  "expected_critical": [
+    "potassium_high"
+  ],
+  "forbidden_critical": [
+    "sodium_low",
+    "hemoglobin_low"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "pathology_polyp",
+  "sample": "data/samples/pathology_colon_polyp.txt",
+  "expected_report_type": "pathology",
+  "expected_findings": [
+    "tubular adenoma",
+    "low-grade dysplasia"
+  ],
+  "expected_critical": [],
+  "forbidden_critical": []
+}

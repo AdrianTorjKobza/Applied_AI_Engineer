@@ -1,0 +1,60 @@
+# Fully local stack: Ollama + API + UI. Ports are bound to localhost only.
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # NVIDIA GPU: uncomment (requires the NVIDIA Container Toolkit).
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["ollama", "pull", "${MRA_OLLAMA_MODEL:-qwen2.5:7b}"]
+    restart: "no"
+
+  api:
+    build: .
+    environment:
+      MRA_OLLAMA_BASE_URL: http://ollama:11434
+      MRA_OLLAMA_MODEL: ${MRA_OLLAMA_MODEL:-qwen2.5:7b}
+      MRA_DATABASE_URL: sqlite+aiosqlite:////app/data/mra.db
+      MRA_CHECKPOINT_DB_PATH: /app/data/checkpoints.db
+    volumes:
+      - appdata:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+
+  ui:
+    build: .
+    command: ["streamlit", "run", "ui/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      MRA_API_URL: http://api:8000/api/v1
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      - api
+
+volumes:
+  ollama:
+  appdata:

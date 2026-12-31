@@ -1,0 +1,13 @@
+{
+  "id": "ct_head_negative",
+  "sample": "data/samples/ct_head_negative.txt",
+  "expected_report_type": "radiology",
+  "expected_findings": [
+    "small vessel ischemic",
+    "volume loss"
+  ],
+  "expected_critical": [],
+  "forbidden_critical": [
+    "intracranial_hemorrhage"
+  ]
+}

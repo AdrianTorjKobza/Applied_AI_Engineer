@@ -1,0 +1,13 @@
+{
+  "id": "cxr_pneumothorax",
+  "sample": "data/samples/chest_xray_pneumothorax.txt",
+  "expected_report_type": "radiology",
+  "expected_findings": [
+    "right pneumothorax",
+    "cardiomegaly"
+  ],
+  "expected_critical": [
+    "pneumothorax"
+  ],
+  "forbidden_critical": []
+}

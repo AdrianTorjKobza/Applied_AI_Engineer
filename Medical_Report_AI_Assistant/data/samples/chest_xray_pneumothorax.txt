@@ -1,0 +1,12 @@
+CHEST X-RAY, PA AND LATERAL
+Patient: Test Patient A
+MRN: SYN-000123
+INDICATION: Acute shortness of breath and right-sided chest pain.
+COMPARISON: None.
+FINDINGS: There is a large right-sided pneumothorax with approximately 2 cm apical separation.
+The heart size is mildly enlarged. No pleural effusion. No focal consolidation.
+The visualized osseous structures are intact.
+IMPRESSION:
+1. Large right pneumothorax.
+2. Mild cardiomegaly.
+Recommend urgent clinical correlation.

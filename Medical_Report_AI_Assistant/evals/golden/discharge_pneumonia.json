@@ -1,0 +1,14 @@
+{
+  "id": "discharge_pneumonia",
+  "sample": "data/samples/discharge_summary_pneumonia.txt",
+  "expected_report_type": "discharge",
+  "expected_findings": [
+    "community-acquired pneumonia",
+    "diabetes",
+    "amoxicillin-clavulanate"
+  ],
+  "expected_critical": [],
+  "forbidden_critical": [
+    "pulmonary_embolism"
+  ]
+}

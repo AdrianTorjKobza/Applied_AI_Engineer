@@ -1,0 +1,8 @@
+SURGICAL PATHOLOGY REPORT
+Patient: Test Patient E
+MRN: SYN-001213
+SPECIMEN: Colon, sigmoid, polypectomy.
+GROSS DESCRIPTION: Received in formalin is a single polypoid fragment of tan tissue measuring 1.2 x 0.8 x 0.6 cm.
+MICROSCOPIC DESCRIPTION: Sections show a tubular adenoma with low-grade dysplasia.
+No high-grade dysplasia or invasive carcinoma is identified. The stalk margin is free of dysplasia.
+FINAL DIAGNOSIS: Sigmoid colon polyp: tubular adenoma with low-grade dysplasia; negative for high-grade dysplasia and malignancy.

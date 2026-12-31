@@ -1,0 +1,16 @@
+DISCHARGE SUMMARY
+Patient: Test Patient D
+MRN: SYN-001011
+DISCHARGE DIAGNOSES:
+1. Community-acquired pneumonia, right lower lobe.
+2. Type 2 diabetes mellitus.
+HOSPITAL COURSE:
+The patient presented with fever, productive cough and hypoxia. Chest X-ray showed right lower lobe consolidation.
+CT pulmonary angiography showed no pulmonary embolism.
+He was treated with intravenous ceftriaxone and oral azithromycin, then transitioned to oral amoxicillin-clavulanate.
+Oxygen was weaned to room air by day 3. Blood cultures showed no growth.
+DISCHARGE MEDICATIONS:
+- Amoxicillin-clavulanate 875/125 mg orally twice daily for 5 more days
+- Metformin 1000 mg orally twice daily
+FOLLOW-UP:
+Primary care follow-up in 1 week. Repeat chest X-ray in 6 weeks to confirm resolution.

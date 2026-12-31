@@ -1,0 +1,95 @@
+# Critical value rules evaluated deterministically (no LLM involved).
+#
+# IMPORTANT: The thresholds and terms below are ILLUSTRATIVE EXAMPLES for a
+# portfolio project. They are NOT clinical guidance. Critical-value policies,
+# units and thresholds must be defined and validated by qualified clinicians
+# for the local laboratory and institution.
+version: 1
+negation_window_words: 6
+pre_negation_cues:
+  - "no"
+  - "not"
+  - "without"
+  - "negative for"
+  - "no evidence of"
+  - "free of"
+  - "absence of"
+  - "ruled out"
+  - "resolved"
+  - "rule out"
+post_negation_cues:
+  - "is not seen"
+  - "not seen"
+  - "not identified"
+  - "is excluded"
+  - "excluded"
+  - "ruled out"
+  - "is absent"
+  - "absent"
+  - "has resolved"
+  - "resolved"
+negation_terminators: ["but", "however", "although", "except", "though"]
+
+keyword_rules:
+  - id: pneumothorax
+    patterns: ["pneumothorax", "pneumothoraces"]
+    message: "Pneumothorax reported. Urgent clinician review advised."
+    severity: high
+  - id: intracranial_hemorrhage
+    patterns:
+      - "intracranial h(?:a)?emorrhage"
+      - "subdural h(?:a)?ematoma"
+      - "epidural h(?:a)?ematoma"
+      - "subarachnoid h(?:a)?emorrhage"
+      - "intraparenchymal h(?:a)?emorrhage"
+    message: "Intracranial bleed reported. Urgent clinician review advised."
+    severity: high
+  - id: pulmonary_embolism
+    patterns: ["pulmonary embol(?:ism|us|i)", "saddle embolus"]
+    message: "Pulmonary embolism reported. Urgent clinician review advised."
+    severity: high
+  - id: free_air
+    patterns: ["pneumoperitoneum", "free intraperitoneal air", "free air"]
+    message: "Free intraperitoneal air reported. Urgent clinician review advised."
+    severity: high
+  - id: aortic_dissection
+    patterns: ["aortic dissection", "dissection of the aorta"]
+    message: "Aortic dissection reported. Urgent clinician review advised."
+    severity: high
+
+numeric_rules:
+  - id: potassium_high
+    analyte_patterns: ["potassium", "\\bK\\b"]
+    operator: ">="
+    threshold: 6.0
+    unit: "mmol/L"
+    message: "Potassium at or above example critical threshold (6.0 mmol/L)."
+    severity: high
+  - id: potassium_low
+    analyte_patterns: ["potassium", "\\bK\\b"]
+    operator: "<="
+    threshold: 2.5
+    unit: "mmol/L"
+    message: "Potassium at or below example critical threshold (2.5 mmol/L)."
+    severity: high
+  - id: sodium_low
+    analyte_patterns: ["sodium", "\\bNa\\b"]
+    operator: "<="
+    threshold: 120
+    unit: "mmol/L"
+    message: "Sodium at or below example critical threshold (120 mmol/L)."
+    severity: high
+  - id: sodium_high
+    analyte_patterns: ["sodium", "\\bNa\\b"]
+    operator: ">="
+    threshold: 160
+    unit: "mmol/L"
+    message: "Sodium at or above example critical threshold (160 mmol/L)."
+    severity: high
+  - id: hemoglobin_low
+    analyte_patterns: ["h(?:a)?emoglobin", "\\bHgb\\b", "\\bHb\\b"]
+    operator: "<="
+    threshold: 7.0
+    unit: "g/dL"
+    message: "Hemoglobin at or below example critical threshold (7.0 g/dL)."
+    severity: medium
